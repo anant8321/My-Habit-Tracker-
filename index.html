@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Habit Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- App shell — rebuilt on every render() call -->
+  <div id="app"></div>
+
+  <!--
+    Modal sits OUTSIDE #app so it is never wiped by render().
+    events.js populates its content dynamically.
+  -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button class="modal-x" id="modal-x" aria-label="Close modal">×</button>
+      <div  class="modal-icon"  id="modal-icon"  aria-hidden="true"></div>
+      <h3   class="modal-title" id="modal-title"></h3>
+      <p    class="modal-msg"   id="modal-msg"></p>
+      <!-- Shown only for edit dialogs -->
+      <input class="tinput modal-inp hidden" id="modal-inp" maxlength="60" autocomplete="off"/>
+      <!-- Inline validation error for edit dialogs -->
+      <div class="modal-err hidden" id="modal-err"></div>
+      <!-- Action buttons injected by events.js -->
+      <div class="modal-btns" id="modal-btns"></div>
+    </div>
+  </div>
+
+  <!--
+    Script load order matters — each file uses globals from those before it:
+      app.js      → S, constants, helpers
+      storage.js  → load / save           (needs S)
+      stats.js    → dayPct / wkPct / …   (needs S, helpers)
+      render.js   → render / buildApp / … (needs everything above + bind from events.js)
+      events.js   → bind / modal system   (needs everything above)
+  -->
+  <script src="app.js"></script>
+  <script src="storage.js"></script>
+  <script src="stats.js"></script>
+  <script src="render.js"></script>
+  <script src="events.js"></script>
+
+  <script>
+    // ── Bootstrap ──────────────────────────────
+    load();    // Restore persisted state (storage.js)
+    render();  // Paint initial UI     (render.js)
+
+    // Scroll today's column into view after first paint
+    setTimeout(() => {
+      const todayCell = document.querySelector('.today');
+      if (todayCell) todayCell.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }, 150);
+  </script>
+</body>
+</html>
